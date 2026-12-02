@@ -10,7 +10,7 @@ import {
 } from "../weather.js";
 import {
   FloodIntelligence
-} from "../flood.js?v=9.6.9";
+} from "../flood.js?v=9.7.0";
 
 export function initializeIntelligenceHub(map) {
   const result = {

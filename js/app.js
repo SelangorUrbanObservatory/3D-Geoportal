@@ -28,7 +28,7 @@ import { createMainMap } from "./core/map-engine.js";
 import { WorkspaceController } from "./ui/workspace-controller.js?v=1.1";
 import {
   initializeIntelligenceHub
-} from "./intelligence/intelligence-hub.js?v=9.7.1";
+} from "./intelligence/intelligence-hub.js?v=9.7.2";
 import {
   addCadastralLayer,
   cadastralPopupHtml,

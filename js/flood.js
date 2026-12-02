@@ -5,6 +5,85 @@ import { addLayerCompat } from "./utils.js";
 const OPEN_METEO_URL = "https://api.open-meteo.com/v1/forecast";
 const FLOOD_WARNING_URL = "https://api.data.gov.my/flood-warning";
 
+const MODEL_FEEDS = [
+  {
+    target: "floodDischargeForecast",
+    endpoint: "https://flood-api.open-meteo.com/v1/flood",
+    points: [
+      ["Grid Klang", 3.02, 101.40],
+      ["Grid Kuala Selangor", 3.34, 101.41],
+      ["Grid Sabak Bernam", 3.77, 101.05]
+    ],
+    params: { daily: "river_discharge", forecast_days: "3" },
+    describe(data) {
+      const values = data?.daily?.river_discharge;
+      return (data?.daily?.time ?? []).map((day, i) => {
+        const value = values?.[i];
+        if (!Number.isFinite(value) || value < 0) return null;
+        return day.slice(8, 10) + "/" + day.slice(5, 7) + ": " + modelNumber.format(value) + " m³/s";
+      }).filter(Boolean).join(" · ");
+    }
+  },
+  {
+    target: "floodMarineForecast",
+    endpoint: "https://marine-api.open-meteo.com/v1/marine",
+    points: [
+      ["Perairan Klang", 2.95, 101.23],
+      ["Perairan Kuala Selangor", 3.32, 101.14],
+      ["Perairan Sabak Bernam", 3.71, 100.79]
+    ],
+    params: {
+      hourly: "wave_height,sea_level_height_msl",
+      forecast_hours: "24",
+      timezone: "Asia/Kuala_Lumpur"
+    },
+    describe(data) {
+      const waves = (data?.hourly?.wave_height ?? []).filter(value => Number.isFinite(value) && value >= 0);
+      const levels = (data?.hourly?.sea_level_height_msl ?? []).filter(Number.isFinite);
+      const wave = waves.length ? "Ombak maks. " + modelNumber.format(Math.max(...waves)) + " m" : "";
+      const sea = levels.length ? "Paras laut " + modelNumber.format(Math.min(...levels)) + " hingga " +
+        modelNumber.format(Math.max(...levels)) + " m relatif kepada MSL model" : "";
+      return [wave, sea].filter(Boolean).join(" · ");
+    }
+  }
+];
+
+const modelNumber = new Intl.NumberFormat("ms-MY", { maximumFractionDigits: 2 });
+const MODEL_CACHE_MS = 15 * 60 * 1000;
+
+async function renderModelFeed(feed) {
+  const target = document.getElementById(feed.target);
+  if (!target) return false;
+  target.textContent = "Memuatkan unjuran model…";
+  try {
+    const url = new URL(feed.endpoint);
+    url.search = new URLSearchParams({
+      ...feed.params,
+      latitude: feed.points.map(point => point[1]).join(","),
+      longitude: feed.points.map(point => point[2]).join(",")
+    });
+    const response = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (!response.ok) throw new Error("Sumber tidak dapat dicapai");
+    const payload = await response.json();
+    if (!Array.isArray(payload) || payload.length !== feed.points.length) {
+      throw new Error("Bilangan lokasi tidak sepadan");
+    }
+    const descriptions = payload.map(data => feed.describe(data));
+    const list = document.createElement("ul");
+    feed.points.forEach(([name], i) => {
+      const item = document.createElement("li");
+      item.textContent = name + " — " + (descriptions[i] || "Tiada data model untuk titik ini.");
+      list.append(item);
+    });
+    target.replaceChildren(list);
+    return descriptions.some(Boolean);
+  } catch {
+    target.textContent = "Unjuran tidak tersedia buat masa ini. Cuba muat semula panel.";
+    return false;
+  }
+}
+
+
 // Additional forecast sampling locations; these are not official DPN urban hierarchy entries.
 const ADDITIONAL_RAIN_LOCATIONS = [
   ["Kota Damansara",101.577,3.151],["Setia Alam",101.461,3.108],
@@ -86,7 +165,10 @@ export class FloodIntelligence {
       .addEventListener("click", () => this.close());
 
     document.getElementById("floodRefreshBtn")
-      .addEventListener("click", () => this.load());
+      .addEventListener("click", () => {
+        this.load();
+        this.loadModelForecasts(true);
+      });
 
     window.addEventListener("suo:compare-map-ready", (event) => {
       const compareMap = event.detail?.map;
@@ -105,7 +187,22 @@ export class FloodIntelligence {
 
   open() {
     this.panel.hidden = false;
+    this.loadModelForecasts();
     requestAnimationFrame(() => this.panel.classList.add("visible"));
+  }
+
+  loadModelForecasts(force = false) {
+    this.modelRequests ??= new Map();
+    this.modelLoadedAt ??= new Map();
+    for (const feed of MODEL_FEEDS) {
+      const key = feed.target;
+      const isFresh = Date.now() - (this.modelLoadedAt.get(key) ?? 0) < MODEL_CACHE_MS;
+      if (this.modelRequests.has(key) || (!force && isFresh)) continue;
+      this.modelRequests.set(key, renderModelFeed(feed).then(success => {
+        if (success) this.modelLoadedAt.set(key, Date.now());
+        else this.modelLoadedAt.delete(key);
+      }).finally(() => this.modelRequests.delete(key)));
+    }
   }
 
   close() {

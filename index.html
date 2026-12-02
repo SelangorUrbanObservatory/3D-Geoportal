@@ -884,6 +884,22 @@
 <button id="floodCloseBtn" title="Tutup" type="button">✕</button>
 </div>
 </div>
+<section class="flood-section">
+<div class="flood-section-heading"><div><p class="section-label">UNJURAN MODEL</p><h3>Aliran Sungai · 3 Hari</h3></div></div>
+<div class="flood-resource-card"><div>
+<div aria-live="polite" id="floodDischargeForecast"></div>
+<p>Anggaran pelepasan model GloFAS pada grid sekitar 5 km. Nilai boleh mewakili sel sungai berdekatan. Rujuk JPS untuk bacaan stesen dan amaran rasmi.</p>
+<div class="flood-resource-actions"><a href="https://open-meteo.com/en/docs/flood-api" rel="noopener noreferrer" target="_blank">Sumber · Open-Meteo / Copernicus GloFAS ↗</a></div>
+</div></div>
+</section>
+<section class="flood-section">
+<div class="flood-section-heading"><div><p class="section-label">UNJURAN PESISIR</p><h3>Ombak dan Paras Laut · 24 Jam</h3></div></div>
+<div class="flood-resource-card"><div>
+<div aria-live="polite" id="floodMarineForecast"></div>
+<p>Unjuran di grid perairan. Paras laut dirujuk kepada min aras laut (MSL) model.</p>
+<div class="flood-resource-actions"><a href="https://open-meteo.com/en/docs/marine-weather-api" rel="noopener noreferrer" target="_blank">Sumber · Open-Meteo Marine ↗</a></div>
+</div></div>
+</section>
 <div class="flood-loading" id="floodLoading">Memuatkan Flood Intelligence...</div>
 <div hidden="" id="floodContent">
 <section class="flood-summary-grid">
@@ -1580,7 +1596,7 @@ Gap Analysis dan Accessibility Score memerlukan data permintaan penduduk serta p
       return;
     }
 
-    import("./js/app.js?v=9.9.8").catch(function (error) {
+    import("./js/app.js?v=9.9.9").catch(function (error) {
       console.error("SUO app module gagal:", error);
       showFatal(
         "Modul GeoPortal gagal dimulakan: " +
