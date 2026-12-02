@@ -1,0 +1,74 @@
+/* SUO sidebar dropdown control system.
+   Consistent icon geometry / alignment / rotation across category headers,
+   sublayer legend buttons and native Urban Explorer details. No JS changes. */
+
+/* The arrows are CSS-drawn, not font glyphs (⌄ / ▸), so they render the same
+   on Windows/iOS/Android and at every sidebar width. */
+#layerManagementPanel .layer-category-chevron,
+#layerManagementPanel .layer-item-expandable .layer-expand-btn,
+#urbanExplorerPanel .urban-explorer-chevron {
+  color: #805b3c;
+  font-size: 0 !important;
+  line-height: 0;
+}
+
+/* Shared right-facing chevron, rotated down only when expanded. */
+#layerManagementPanel .layer-category-chevron::before,
+#layerManagementPanel .layer-item-expandable .layer-expand-btn::before,
+#urbanExplorerPanel .urban-explorer-chevron::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-right: 1.8px solid currentColor;
+  border-bottom: 1.8px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 180ms ease;
+}
+
+#layerManagementPanel .layer-category-chevron {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 24px;
+  height: 32px;
+  transform: none !important;
+  transition: none !important;
+}
+#layerManagementPanel .layer-category-header[aria-expanded="true"] .layer-category-chevron::before {
+  transform: rotate(45deg);
+}
+
+/* Keep the old .open rotation off the entire button: only the glyph rotates. */
+#layerManagementPanel .layer-item-expandable .layer-expand-btn {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 34px;
+  transform: none !important;
+}
+#layerManagementPanel .layer-item-expandable .layer-expand-btn.open::before,
+#layerManagementPanel .layer-item-expandable .layer-expand-btn[aria-expanded="true"]::before {
+  transform: rotate(45deg);
+}
+
+/* Native <details> under the same icon system. */
+#urbanExplorerPanel .urban-explorer-chevron {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 34px;
+  transform: none !important;
+  transition: none !important;
+}
+#urbanExplorerPanel[open] .urban-explorer-chevron::before {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  #layerManagementPanel .layer-category-chevron::before,
+  #layerManagementPanel .layer-item-expandable .layer-expand-btn::before,
+  #urbanExplorerPanel .urban-explorer-chevron::before {
+    transition: none !important;
+  }
+}
