@@ -1,0 +1,68 @@
+/* Spatial tools: independently collapsible sibling to Urban Explorer.
+   Uses native <details> and keeps all existing tool controls mounted. */
+#spatialAnalysisPanel.spatial-analysis-panel {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+}
+#spatialAnalysisPanel .spatial-analysis-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px;
+  cursor: pointer;
+  list-style: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#spatialAnalysisPanel .spatial-analysis-summary::-webkit-details-marker { display: none; }
+#spatialAnalysisPanel .spatial-analysis-summary::marker { content: ""; }
+#spatialAnalysisPanel .spatial-analysis-summary-copy { min-width: 0; }
+#spatialAnalysisPanel .spatial-analysis-summary h2 { margin-bottom: 0; }
+#spatialAnalysisPanel .spatial-analysis-summary:hover { background: #fff8ec; }
+#spatialAnalysisPanel .spatial-analysis-summary:focus-visible {
+  outline: 2px solid #b53d44;
+  outline-offset: -3px;
+  border-radius: 14px;
+}
+#spatialAnalysisPanel .spatial-analysis-content {
+  display: grid;
+  gap: 10px;
+  padding: 14px 15px 15px;
+  border-top: 1px solid #eadfd1;
+}
+#spatialAnalysisPanel:not([open]) .spatial-analysis-content { display: none; }
+/* Match standardized 24px chevron slot and 12px right inset. */
+#spatialAnalysisPanel .spatial-analysis-summary { padding-right: 12px; }
+#spatialAnalysisPanel .spatial-analysis-chevron {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  min-width: 24px;
+  height: 32px;
+  flex: 0 0 24px;
+  color: #805b3c;
+  font-size: 0 !important;
+  line-height: 0;
+}
+#spatialAnalysisPanel .spatial-analysis-chevron::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  width: 8px;
+  height: 8px;
+  border-right: 1.8px solid currentColor;
+  border-bottom: 1.8px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 180ms ease;
+}
+#spatialAnalysisPanel[open] .spatial-analysis-chevron::before {
+  transform: rotate(45deg);
+}
+@container suo-sidebar (max-width: 285px) {
+  #spatialAnalysisPanel .spatial-analysis-summary { padding-right: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #spatialAnalysisPanel .spatial-analysis-chevron::before { transition: none; }
+}

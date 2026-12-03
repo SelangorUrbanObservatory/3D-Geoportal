@@ -22,6 +22,7 @@
 <link href="css/cadastral-main-refinement.css?v=1.1" rel="stylesheet"/>
 <link href="css/suo-dropdown-unified.css?v=1.0" rel="stylesheet"/>
 <link href="css/suo-chevron-alignment.css?v=1.0" rel="stylesheet"/>
+<link href="css/suo-spatial-panel-collapse.css?v=1.0" rel="stylesheet"/>
 </head>
 <body>
 <div class="loading-screen" id="loadingScreen" role="status" aria-live="polite">
@@ -564,9 +565,15 @@
 <div class="urban-explorer" id="urbanExplorer"></div>
 </div>
 </details>
-<section class="panel spatial-analysis-panel">
+<details class="panel spatial-analysis-panel" id="spatialAnalysisPanel" open>
+<summary class="spatial-analysis-summary">
+<div class="spatial-analysis-summary-copy">
 <p class="section-label">UKUR &amp; ANALISIS</p>
 <h2>Alat Spatial</h2>
+</div>
+<span class="spatial-analysis-chevron" aria-hidden="true">⌄</span>
+</summary>
+<div class="spatial-analysis-content">
 <div class="spatial-tool-grid">
 <button aria-pressed="false" id="measureDistanceBtn" type="button">
 <span>↔</span>
@@ -612,7 +619,8 @@
             ◐ Mod Malam
           </button>
 </div>
-</section>
+</div>
+</details>
 </aside>
 <main class="map-shell">
 <div class="split-map split-map-left" id="map"></div>
