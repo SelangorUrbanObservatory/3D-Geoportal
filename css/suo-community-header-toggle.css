@@ -1,0 +1,36 @@
+/* Master control sits in the header, immediately before the shared chevron.
+   It is a SIBLING of the header button, not nested inside it, so changing the
+   checkbox never fires the category's expand/collapse click handler. */
+#layerManagementPanel .community-facilities-category {
+  position: relative;
+}
+#layerManagementPanel .community-facilities-category > .layer-category-header {
+  min-height: 49px;
+  padding-right: var(--suo-chevron-edge, 12px);
+  grid-template-columns: 26px minmax(0, 1fr) var(--suo-chevron-slot, 24px);
+}
+#layerManagementPanel .community-facilities-category > .layer-category-header > span:nth-child(2) {
+  padding-right: 34px;
+}
+#layerManagementPanel .community-facilities-category > #communityFacilitiesToggle {
+  position: absolute;
+  top: 15px;
+  right: calc(var(--suo-chevron-edge, 12px) + var(--suo-chevron-slot, 24px) + 13px);
+  inset-block-end: auto;
+  inset-inline-start: auto;
+  z-index: 6;
+  display: block;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  margin: 0;
+  accent-color: #ae373e;
+  cursor: pointer;
+}
+@container suo-sidebar (max-width: 285px) {
+  #layerManagementPanel .community-facilities-category > .layer-category-header > span:nth-child(2) {
+    padding-right: 32px;
+  }
+}
